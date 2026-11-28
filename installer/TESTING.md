@@ -88,6 +88,8 @@ releases; a second run on the same UTC day gets `.1`).
 - [ ] Install from the downloaded `FocusLock-Setup.exe` (SmartScreen warns once: More info → Run anyway).
 - [ ] The header shows `v<ver>` next to "Focus Lock"; **Updates** says "You're on the latest version" after **Check for updates**.
 - [ ] Settings → Apps lists Focus Lock with version `<ver>`.
+- [ ] The exe carries it too: `(Get-Item 'C:\Program Files\Focus Lock\focus-lock.exe').VersionInfo.ProductVersion`
+      → `<ver>` (releases built after `8b6d77d`; earlier ones don't carry it).
 - [ ] `& 'C:\Program Files\Focus Lock\focus-lock.exe' --session-active; $LASTEXITCODE` → `0` with no session, and no window opens.
 
 ### 5.3 Update to a newer release

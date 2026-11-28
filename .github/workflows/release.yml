@@ -4,9 +4,9 @@
 # Every Sunday 02:00 UTC (cron can start late under load) this takes the latest
 # main, gates it on Go vet/staticcheck/tests and the frontend typecheck, lint
 # and tests, builds the installer, signs SHA256SUMS.txt and publishes it all
-# as a GitHub Release tagged vYYYY.M.D.N. A
-# scheduled run with no commits since the last release tag is skipped; a
-# manual "Run workflow" always releases (hotfixes).
+# as a GitHub Release tagged vYYYY.M.D.N. A scheduled run with no commits
+# since the last release tag is skipped; a manual "Run workflow" on main always
+# releases (hotfixes). Runs on any other branch are skipped.
 #
 # Note: GitHub disables scheduled workflows after 60 days without repository
 # activity; re-enable it in the Actions tab if that happens.

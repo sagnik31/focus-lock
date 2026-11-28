@@ -26,7 +26,8 @@ weaken it.
 - **App blocking**: blocked programs are closed, whether already running or started during
   a session. Programs Windows needs can't be blocked.
 - **Website blocking**: system-wide through the `hosts` file, and through Chrome policy
-  so Secure DNS and cached pages don't get around it.
+  so Secure DNS and cached pages don't get around it. A Chrome tab already open on a newly
+  blocked site is reloaded into the blocked page when you switch to it.
 - **Presets and groups**: one-click category lists, your own named groups and recently
   used sites.
 - **Hard to bypass**: a background enforcer survives closing the window and restarts,

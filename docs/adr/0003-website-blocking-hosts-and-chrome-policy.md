@@ -1,7 +1,8 @@
 # 0003. Block websites with the `hosts` file plus Chrome's `URLBlocklist` policy
 
 - **Status:** Accepted
-- **Date:** 2026-11-17 (the `hosts` layer dates from 2025-12; the Chrome policy layer was added then)
+- **Date:** 2026-11-17 (the `hosts` layer dates from 2025-12; the Chrome policy layer was added then;
+  open-tab reloads 2026-11-29)
 
 ## Context
 
@@ -25,6 +26,10 @@ with offline support can load from cache.
 - Both layers block the whole site for an address with a leading `www.`, and entries without
   a usable host name are refused.
 - Both layers are reapplied every five seconds by the enforcer, so manual edits are undone.
+- **Reload open Chrome tabs.** Both layers act only on the next navigation. While enforcing,
+  the enforcer checks the foreground Chrome window, and if its address bar shows a blocked
+  site it presses that window's Reload button through UI Automation, once per address.
+  It never touches background windows, so it never takes focus.
 
 ## Alternatives considered
 
@@ -41,7 +46,10 @@ with offline support can load from cache.
 
 - Blocking applies system-wide, and in Chrome it holds against Secure DNS and cached pages.
 - Chrome shows "Managed by your organization" while a session is active.
-- A tab already open on a blocked site keeps its page until it is navigated or refreshed.
+- A Chrome tab already open on a blocked site is reloaded into Chrome's blocked page when it
+  is in the foreground, so a background tab is caught when it is switched to. In other
+  browsers and in installed web apps (no address bar), an open page stays until it is
+  navigated or refreshed.
 - Other Chromium browsers (Edge, Brave) and Firefox use only the `hosts` layer. Each would
   need its own policy key to get the second layer.
 - Editing `hosts` and HKLM needs admin rights, so this runs in the elevated enforcer.

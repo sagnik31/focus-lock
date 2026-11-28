@@ -88,7 +88,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
 This writes `installer\Output\FocusLock-Setup-<version>.exe`, `FocusLock-Setup.exe` and
 `SHA256SUMS.txt` (the release workflow adds the signature). A local build is installer
 version `0.0.0.0` and the app reports `dev`, which never offers updates. Pass `-Version
-YYYY.M.D.N` to stamp a release version.
+YYYY.M.D.N` to stamp a release version into the app, the installer and the exe's file and
+product version.
 
 A manual test checklist for the installer and updates is in
 [`installer/TESTING.md`](../installer/TESTING.md).

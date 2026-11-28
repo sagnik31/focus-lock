@@ -52,4 +52,8 @@ process can read.
   with the `HKCU` secret.
 - Strong mode assumes the signed-in user is a local administrator who approves UAC.
   Standard users, and approvals from another account, get reduced mode.
+- The elevated enforcer reads and writes files in `%APPDATA%\FocusLock`, which the user
+  controls. It does that with the user's own rights (`userfs.Do`), so a planted link can't
+  redirect an elevated write. If that isn't possible it works from the `%ProgramData%` copy
+  alone.
 - An admin can still read the secret, which is accepted and outside the threat model.
