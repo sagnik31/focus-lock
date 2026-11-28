@@ -58,6 +58,16 @@ Website blocking has two layers:
 - **Chrome policy** (`blocking/browserpolicy`). The same sites go into
   `HKLM\SOFTWARE\Policies\Google\Chrome\URLBlocklist` for the length of the session.
   Focus Lock records which entries it added and removes only those.
+- **Open tabs** (`blocking/opentabs`). Both layers act only on the next navigation, so a tab
+  already showing a site when it becomes blocked would keep its page. While enforcing, the
+  fast tick looks at the foreground window. If it is Chrome and its address bar shows a
+  blocked site, the enforcer presses that window's Reload button through UI Automation, and
+  Chrome shows its blocked page. It finds the address bar and the button by their view class
+  names, so the display language doesn't matter. It touches only the foreground window, so
+  focus is never taken, and a background tab is caught when it is switched to. Each window is
+  reloaded once per address, and nothing is reloaded for ten seconds after the block list
+  changes, so Chrome has applied the new policy first. It skips a window whose address bar is
+  being typed in. Installed web apps (no address bar) and other browsers aren't covered.
 
 Optional VPN blocking adds known VPN executables and domains to the same lists
 (`protection/vpn_blacklist.go`).
@@ -194,6 +204,7 @@ backend/watchdog/            Enforcement loop and Win32 process plumbing
 backend/storage/             Config, signing, the operation policy, schedules, stats, request channel
 backend/blocking/hosts/      hosts-file blocking
 backend/blocking/browserpolicy/  Chrome URLBlocklist policy
+backend/blocking/opentabs/   Reloads a foreground Chrome tab that shows a blocked site
 backend/clock/, backend/ntp/ Trusted time
 backend/scheduler/           Creates and queries the enforcer's scheduled task (schtasks, no console window)
 backend/updater/, backend/version/  Release check, download, signature + checksum verify, updater task, launch

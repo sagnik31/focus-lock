@@ -277,3 +277,20 @@ Any installed build from `main` after `ed2be63` will do.
       prompt open. In Explorer, try to delete or rename the downloaded setup in
       `%APPDATA%\FocusLock\update\`: Windows says it is in use. Approve the prompt: the update
       installs. Re-enable the task afterwards.
+
+## 11. Tabs already open on a blocked site (2026-11-29)
+
+- [ ] **Open tab.** Open `youtube.com` in Chrome, then start a lock that blocks it. Within about
+      15 seconds the tab shows Chrome's "blocked" page without you refreshing. It is reloaded
+      only once (no flicker afterwards).
+- [ ] **Added mid-session.** During a lock, open `example.org`, then add it to the block list:
+      the tab is blocked within about 15 seconds.
+- [ ] **Background tab and window.** Have a blocked site in a background tab and in a second,
+      minimised Chrome window. Neither is touched or brought forward until you switch to it;
+      then it is blocked within a second or so.
+- [ ] **No focus theft.** With a blocked tab in a Chrome window behind another app, keep typing in
+      the other app: Chrome is never brought to the front.
+- [ ] **Typing.** Type `youtube.com` into the address bar without pressing Enter: the text isn't
+      wiped. Pressing Enter shows the blocked page.
+- [ ] **Allowed sites.** Other tabs and sites are never reloaded, and nothing is reloaded after
+      the lock ends.

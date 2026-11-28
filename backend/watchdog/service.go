@@ -14,6 +14,7 @@ import (
 
 	"focus-lock/backend/blocking/browserpolicy"
 	"focus-lock/backend/blocking/hosts"
+	"focus-lock/backend/blocking/opentabs"
 	"focus-lock/backend/clock"
 	"focus-lock/backend/logging"
 	"focus-lock/backend/protection"
@@ -60,11 +61,16 @@ func StartEnforcer(store *storage.Store, isGhost bool) {
 	slowTicker := time.NewTicker(5 * time.Second)
 	defer slowTicker.Stop()
 
+	// Reloads a tab that was already open on a site when it became blocked.
+	tabs := opentabs.NewSweeper(debugLog)
+	var cachedDomains []string
+
 	// Helper to refresh cache
 	refreshCache := func() ([]string, map[string]bool, error) {
 		if err := store.Load(); err != nil {
 			return nil, nil, err
 		}
+		cachedDomains = browserpolicy.Patterns(siteList(&store.Data))
 		// Junk entries (e.g. "." saved by older builds for an app whose exe
 		// could not be resolved) are ignored so they can never match broadly.
 		apps := storage.ValidApps(store.Data.BlockedApps)
@@ -166,7 +172,9 @@ func StartEnforcer(store *storage.Store, isGhost bool) {
 
 			if shouldEnforce {
 				enforceFast(cachedLookup, store)
+				tabs.Check(cachedDomains)
 			} else {
+				tabs.Check(nil)
 				// If we just exited a lock state, we should unblock (Hosts).
 				// But doing it here every 500ms is spammy.
 				// We rely on SlowLoop to handle state transitions or just leave it until SlowLoop cleans up.
@@ -287,11 +295,18 @@ func processRequests(store *storage.Store) bool {
 	return err == nil
 }
 
-func blockSites(store *storage.Store) {
-	sites := slices.Clone(store.Data.BlockedSites)
-	if store.Data.BlockCommonVPN {
+// siteList is every site a session blocks: the user's plus, when VPN blocking
+// is on, the known VPN domains.
+func siteList(cfg *storage.Config) []string {
+	sites := slices.Clone(cfg.BlockedSites)
+	if cfg.BlockCommonVPN {
 		sites = append(sites, protection.GetVPNDomains()...)
 	}
+	return sites
+}
+
+func blockSites(store *storage.Store) {
+	sites := siteList(&store.Data)
 	// Chrome policy layer first: it is what actually holds against Chrome's
 	// Secure DNS and cached/offline sites. Independent of the hosts result.
 	logPolicyErr("apply", browserpolicy.ApplyChrome(sites))
