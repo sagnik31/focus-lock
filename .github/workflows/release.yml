@@ -1,7 +1,7 @@
 # Weekly automated release of Focus Lock (docs/adr/0008 and 0009, and the
 # Updates section of docs/architecture.md).
 #
-# Every Sunday 02:00 UTC (cron can start late under load) this takes the latest
+# Every Sunday 03:17 UTC (cron can start late under load) this takes the latest
 # main, gates it on Go vet/staticcheck/tests and the frontend typecheck, lint
 # and tests, builds the installer, signs SHA256SUMS.txt and publishes it all
 # as a GitHub Release tagged vYYYY.M.D.N. A scheduled run with no commits
@@ -14,7 +14,7 @@ name: release
 
 on:
   schedule:
-    - cron: '0 2 * * 0'
+    - cron: '17 3 * * 0'
   workflow_dispatch:
 
 permissions:
