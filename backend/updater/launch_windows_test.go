@@ -11,7 +11,25 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"golang.org/x/sys/windows"
 )
+
+// longPath expands 8.3 short names (CI's %TEMP% is under C:\Users\RUNNER~1),
+// since the resolved path of an open file is always the long form.
+func longPath(t *testing.T, p string) string {
+	t.Helper()
+	in, err := windows.UTF16PtrFromString(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]uint16, 32768)
+	n, err := windows.GetLongPathName(in, &buf[0], uint32(len(buf)))
+	if err != nil || n == 0 || int(n) > len(buf) {
+		t.Fatalf("GetLongPathName(%q): %v", p, err)
+	}
+	return windows.UTF16ToString(buf[:n])
+}
 
 func writeSetup(t *testing.T, dir string) (path, sum string) {
 	t.Helper()
@@ -36,8 +54,8 @@ func TestOpenVerifiedLocksTheFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.EqualFold(resolved, path) {
-		t.Errorf("resolved %q, want %q", resolved, path)
+	if want := longPath(t, path); !strings.EqualFold(resolved, want) {
+		t.Errorf("resolved %q, want %q", resolved, want)
 	}
 	if err := os.WriteFile(path, []byte("evil"), 0o644); err == nil {
 		t.Error("the locked installer was overwritten")
@@ -98,9 +116,8 @@ func TestOpenVerifiedResolvesJunctions(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	want, _ := filepath.EvalSymlinks(path)
-	if !strings.EqualFold(resolved, want) && !strings.EqualFold(resolved, path) {
-		t.Errorf("resolved %q, want %q", resolved, path)
+	if want := longPath(t, path); !strings.EqualFold(resolved, want) {
+		t.Errorf("resolved %q, want %q", resolved, want)
 	}
 	if strings.Contains(strings.ToLower(resolved), `\link\`) {
 		t.Errorf("resolved path still goes through the junction: %q", resolved)
