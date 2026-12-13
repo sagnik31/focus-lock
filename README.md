@@ -4,8 +4,8 @@ A Windows app and website blocker you can't talk yourself out of. Once a focus s
 starts it stays in force until the timer runs out: closing the window, killing the process,
 editing its settings or changing the system clock won't end it. Under the hood it is a small
 exercise in privilege separation and tamper resistance: an elevated enforcer that restarts
-itself, a signed config only that enforcer can write, and one pure policy function that
-lets a running session get stricter but never weaker.
+itself, an HMAC-signed config, and one pure policy function that lets a running session
+get stricter but never weaker.
 
 Go backend, React/TypeScript UI, packaged with [Wails](https://wails.io/).
 
