@@ -144,3 +144,7 @@ The installer build and the full check list are in
 - [Install, update and build](docs/install.md)
 - [Installer test checklist](installer/TESTING.md)
 - [CLAUDE.md](CLAUDE.md): conventions and checks for contributors and coding agents.
+
+## License
+
+[MIT](LICENSE)
