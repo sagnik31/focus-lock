@@ -49,7 +49,7 @@ metadata match skips the Windows folder. Focus Lock's own exe is never terminate
 and a process is ended only if its PID still belongs to the matched name. An expired lock is
 cleared only after NTP has answered.
 
-Website blocking has two layers:
+Website blocking has two layers, plus a pass for tabs that are already open:
 
 - **`hosts` file** (`blocking/hosts`). Blocked domains and their common subdomains are
   written between `#### FOCUS LOCK START ####` and `#### FOCUS LOCK END ####`, then DNS is
