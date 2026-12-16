@@ -106,9 +106,10 @@ loop, config integrity, the operation policy and a code map.
 
 Released weekly since November 2026 (first release 2026-11-19). Windows only. Strong
 (tamper-resistant) mode needs the signed-in user to be a local administrator; on a
-standard-user account it runs in a reduced mode that is easier to tamper with. Enforcement,
-the installer and the UI are checked by hand with
-[installer/TESTING.md](installer/TESTING.md), not by automated tests.
+standard-user account it runs in a reduced mode that is easier to tamper with. The policy,
+storage, blocking and updater code have Go tests, and the UI's logic has Vitest tests.
+Enforcement on a live machine, the installer and the UI itself are checked by hand with
+[installer/TESTING.md](installer/TESTING.md).
 
 > Focus Lock closes blocked programs (unsaved work in them is lost) and edits the system
 > `hosts` file. Use it on your own machine and understand it before starting a long
