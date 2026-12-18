@@ -115,6 +115,14 @@ Enforcement on a live machine, the installer and the UI itself are checked by ha
 > `hosts` file. Use it on your own machine and understand it before starting a long
 > session. It is provided as-is, without warranty.
 
+## How this was built
+
+I built Focus Lock with Claude Code as a pair programmer. I designed the tamper-resistance
+model and the strengthen-only policy, recorded each decision in an
+[ADR](docs/adr/README.md), set the tests that hold the policy, and reviewed the changes.
+[CLAUDE.md](CLAUDE.md) holds the rules every change must keep, whoever writes it, and CI
+runs the Go and frontend checks on every push.
+
 ## Install
 
 Download **`FocusLock-Setup.exe`** from
