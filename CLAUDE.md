@@ -100,7 +100,10 @@ cd frontend && npm test          # Vitest
   `%ProgramData%` are accessed directly. Don't hand a user-folder path to anything elevated
   outside `userfs.Do`.
 - **The hosts cleanup exists twice** and must match: `stripBlock` in `blocking/hosts/manager.go`
-  and `Remove-FocusLockLines` in `scripts/install_setup.ps1`.
+  and `Remove-FocusLockLines` in `scripts/install_setup.ps1` (likewise `dropZeroed` and
+  `Remove-HostsBlock`).
+- **Write the hosts file only through `writeHosts`**, never `os.WriteFile`: emptying it first
+  can leave it zeroed after a crash.
 - **Releases must be signed.** The workflow signs `SHA256SUMS.txt` with the
   `RELEASE_SIGNING_KEY` secret, and the app refuses unsigned releases. If you rotate the key,
   change `releasePublicKeyB64` in `backend/updater/signature.go` in the same release

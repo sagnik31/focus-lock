@@ -54,7 +54,9 @@ Website blocking has two layers, plus a pass for tabs that are already open:
 - **`hosts` file** (`blocking/hosts`). Blocked domains and their common subdomains are
   written between `#### FOCUS LOCK START ####` and `#### FOCUS LOCK END ####`, then DNS is
   flushed. A leading `www.` is dropped, so `www.example.org` covers the whole site. If the end
-  marker is missing, only lines Focus Lock wrote are removed.
+  marker is missing, only lines Focus Lock wrote are removed. The file is replaced in one
+  step, so a crash can't leave it half-written (it is written in place only when another program
+  prevents the replacement). Zeroed data from an earlier interrupted write is dropped.
 - **Chrome policy** (`blocking/browserpolicy`). The same sites go into
   `HKLM\SOFTWARE\Policies\Google\Chrome\URLBlocklist` for the length of the session.
   Focus Lock records which entries it added and removes only those.

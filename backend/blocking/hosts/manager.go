@@ -1,10 +1,12 @@
 package hosts
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -43,7 +45,7 @@ func Block(domains []string) error {
 		return err
 	}
 
-	lines := strings.Split(string(content), "\n")
+	lines := strings.Split(dropZeroed(string(content)), "\n")
 	newLines := stripBlock(lines)
 
 	// Generate new block
@@ -66,9 +68,7 @@ func Block(domains []string) error {
 		return nil
 	}
 
-	// Write back
-	// Atomic write is hard with system files because of permissions/attributes, so strictly truncate and write.
-	if err := os.WriteFile(hostsPath, []byte(finalContent), 0644); err != nil {
+	if err := writeHosts(hostsPath, finalContent); err != nil {
 		return err
 	}
 
@@ -91,20 +91,20 @@ func Unblock() error {
 		return err
 	}
 
-	lines := strings.Split(string(content), "\n")
+	lines := strings.Split(dropZeroed(string(content)), "\n")
 	newLines := stripBlock(lines)
 
 	finalContent := strings.Join(newLines, "\n")
 
-	// No Focus Lock block was present, so there is nothing to remove. Skip the
-	// write and the DNS flush: when the enforcer is idle it calls Unblock on
-	// every slow tick, and without this guard that launched ipconfig (a console
+	// No Focus Lock block (or zeroed data) was present, so there is nothing to
+	// remove. Skip the write and the DNS flush: when the enforcer is idle it
+	// calls Unblock on every slow tick, and without this guard that launched ipconfig (a console
 	// program, so a window flashed) every few seconds for no reason.
 	if finalContent == string(content) {
 		return nil
 	}
 
-	if err := os.WriteFile(hostsPath, []byte(finalContent), 0644); err != nil {
+	if err := writeHosts(hostsPath, finalContent); err != nil {
 		return err
 	}
 
@@ -156,6 +156,61 @@ func stripBlock(lines []string) []string {
 		}
 	}
 	return out
+}
+
+// zeroedRun matches the zero bytes an interrupted write can leave. A hosts file
+// never contains them; the minimum length keeps UTF-16 text, which has single
+// ones, intact.
+var zeroedRun = regexp.MustCompile(`\x00{4,}`)
+
+// dropZeroed removes zeroed data, so a damaged hosts file is repaired by the next
+// write instead of being carried along. Must match Remove-HostsBlock in
+// scripts/install_setup.ps1.
+func dropZeroed(content string) string {
+	return zeroedRun.ReplaceAllString(content, "")
+}
+
+// writeHosts replaces the hosts file in one step: the new content is flushed to
+// disk in a temporary file next to it, which then takes its place. A crash or
+// power cut leaves the old file or the new one, never an empty or zeroed one.
+// The temporary file gets the folder's permissions, as the hosts file does.
+//
+// Another program can hold the file in a way that forbids replacing it. Then it
+// is written in place, which is less safe but keeps blocking (and unblocking)
+// working.
+func writeHosts(path, content string) error {
+	// Follow a link rather than replacing it with a plain file.
+	if target, err := filepath.EvalSymlinks(path); err == nil {
+		path = target
+	}
+	if err := replaceFile(path, content); err == nil {
+		return nil
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+	if err != nil {
+		return err
+	}
+	return writeAndClose(f, content)
+}
+
+func replaceFile(path, content string) error {
+	f, err := os.CreateTemp(filepath.Dir(path), "hosts.focuslock-*.tmp")
+	if err != nil {
+		return err
+	}
+	if err = writeAndClose(f, content); err == nil {
+		err = os.Rename(f.Name(), path)
+	}
+	if err != nil {
+		_ = os.Remove(f.Name())
+	}
+	return err
+}
+
+// writeAndClose writes content and flushes it to disk before closing.
+func writeAndClose(f *os.File, content string) error {
+	_, err := f.WriteString(content)
+	return errors.Join(err, f.Sync(), f.Close())
 }
 
 func ensureWritable(path string) error {

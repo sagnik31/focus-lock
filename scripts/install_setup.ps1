@@ -152,8 +152,11 @@ function Remove-FocusLockLines([string[]]$Lines) {
 # blocked sites redirected to localhost forever.
 function Remove-HostsBlock([string]$Path = (Join-Path $env:SystemRoot 'System32\drivers\etc\hosts')) {
     if (-not (Test-Path $Path)) { return }
-    $text = [IO.File]::ReadAllText($Path)
-    if (-not $text.Contains($hostsStart)) { return }
+    $original = [IO.File]::ReadAllText($Path)
+    # Drop zeroed data left by an interrupted write (dropZeroed in manager.go).
+    # Compare lengths: PowerShell string comparison can ignore zero characters.
+    $text = $original -replace '\x00{4,}', ''
+    if ($text.Length -eq $original.Length -and -not $text.Contains($hostsStart)) { return }
     $kept = Remove-FocusLockLines ($text -split "`n")
     $item = Get-Item -LiteralPath $Path -Force
     if ($item.IsReadOnly) { $item.IsReadOnly = $false }

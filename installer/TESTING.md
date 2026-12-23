@@ -296,3 +296,11 @@ Any installed build from `main` after `ed2be63` will do.
       wiped. Pressing Enter shows the blocked page.
 - [ ] **Allowed sites.** Other tabs and sites are never reloaded, and nothing is reloaded after
       the lock ends.
+
+## 12. Replacing the hosts file (2026-12-23)
+
+- [ ] **Block and unblock.** Add your own line to `hosts`, then run a short lock. The blocked
+      sites are in `hosts` during the lock and gone after it, your line is still there, and no
+      `hosts.focuslock-*.tmp` file is left in `C:\Windows\System32\drivers\etc`.
+- [ ] **Permissions.** `icacls C:\Windows\System32\drivers\etc\hosts` shows the same entries
+      before and after a lock.
