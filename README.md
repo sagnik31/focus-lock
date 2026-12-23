@@ -40,8 +40,9 @@ Go backend, React/TypeScript UI, packaged with [Wails](https://wails.io/).
   Automation pass that reloads a Chrome tab already open on a newly blocked site.
   ([ADR 0003](docs/adr/0003-website-blocking-hosts-and-chrome-policy.md),
   [`backend/blocking`](backend/blocking))
-- **Signed, silent updates.** Weekly releases with ed25519-signed checksums. An elevated
-  updater task installs them without a UAC prompt and trusts nothing the user can write.
+- **Signed, silent updates.** Releases with ed25519-signed checksums, built automatically
+  each week there are changes. An elevated updater task installs them without a UAC prompt
+  and trusts nothing the user can write.
   ([ADR 0009](docs/adr/0009-silent-updates-via-updater-task.md),
   [`backend/updater`](backend/updater))
 - **Engineering hygiene.** CI runs `go vet`, staticcheck, Go tests, `tsc`, ESLint and Vitest
@@ -104,12 +105,12 @@ loop, config integrity, the operation policy and a code map.
 
 ## Status and limits
 
-Released weekly since November 2026 (first release 2026-11-19). Windows only. Strong
-(tamper-resistant) mode needs the signed-in user to be a local administrator; on a
-standard-user account it runs in a reduced mode that is easier to tamper with. The policy,
-storage, blocking and updater code have Go tests, and the UI's logic has Vitest tests.
-Enforcement on a live machine, the installer and the UI itself are checked by hand with
-[installer/TESTING.md](installer/TESTING.md).
+Released automatically each week there are changes, since November 2026 (first release
+2026-11-19). Windows only. Strong (tamper-resistant) mode needs the signed-in user to be a
+local administrator; on a standard-user account it runs in a reduced mode that is easier to
+tamper with. The policy, storage, blocking and updater code have Go tests, and the UI's
+logic has Vitest tests. Enforcement on a live machine, the installer and the UI itself are
+checked by hand with [installer/TESTING.md](installer/TESTING.md).
 
 > Focus Lock closes blocked programs (unsaved work in them is lost) and edits the system
 > `hosts` file. Use it on your own machine and understand it before starting a long
@@ -133,7 +134,7 @@ the standard-user caveat are in [docs/install.md](docs/install.md).
 ## Build from source
 
 You need Go 1.24+, Node.js 22.13+ and the
-[Wails CLI](https://wails.io/docs/gettingstarted/installation).
+[Wails CLI](https://v2.wails.io/docs/gettingstarted/installation/).
 
 ```bash
 git clone https://github.com/sagnik31/focus-lock.git
